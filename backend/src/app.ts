@@ -10,6 +10,7 @@ import postsRouter from "./routes/api/posts";
 import authRouter from "./routes/api/auth";
 import adminRouter from "./routes/api/admin";
 import dataRouter from "./routes/api/data";
+import proxyGate from "./middlewares/proxyGate";
 
 const logPath = path.resolve("dist/logs");
 
@@ -27,6 +28,8 @@ const formatsLogger = app.get("env") === "development" ? "dev" : "combined";
 
 app.use(morgan(formatsLogger, { stream: accessLogStream }));
 
+app.use(proxyGate);
+
 app.use(
   cors({
     origin: [
@@ -42,6 +45,14 @@ app.use(
 );
 app.use(express.json()); // для application/json
 app.use(express.urlencoded({ extended: true })); // для application/x-www-form-urlencoded
+app.use((_: Request, res: Response, next: NextFunction) => {
+  res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
+  next();
+});
+app.get("/robots.txt", (_, res) => {
+  res.type("text/plain").send("User-agent: *\nDisallow: /\n");
+});
+app.disable("x-powered-by");
 app.use(express.static("public"));
 app.use((req: Request, res: Response, next: NextFunction) => {
   const ip =
