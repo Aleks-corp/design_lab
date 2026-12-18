@@ -1,0 +1,17 @@
+{
+  "name": "design_lab_server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0 <=24.11.1"
+  },
+  "scripts": {
+    "build": "cd ../frontend && yarn install --frozen-lockfile --production=false && VITE_BASE_URL=/api yarn build",
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "express": "^4.21.1",
+    "http-proxy-middleware": "^3.0.3"
+  }
+}
